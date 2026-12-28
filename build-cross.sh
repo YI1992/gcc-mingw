@@ -118,7 +118,7 @@ run_logged "${LOG_DIR}/x-binutils-configure.log" \
   --prefix="${BOOTSTRAP}"                        \
   --with-sysroot="${BOOTSTRAP}"                  \
   --target="${TARGET}"                           \
-  --disable-plugins                              \
+  --enable-plugins                               \
   --disable-nls                                  \
   --disable-shared                               \
   --enable-static                                \
