@@ -1,0 +1,107 @@
+name: build-cross-toolchain
+
+on:
+  push:
+    tags:
+      - "x86_64-*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag (overrides ref_name)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 360
+
+    strategy:
+      fail-fast: false
+      matrix:
+        crt: [ucrt]
+        uarch: [v2, v3]
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            ca-certificates \
+            libgmp-dev      \
+            libmpc-dev      \
+            libmpfr-dev     \
+            libisl-dev      \
+            xz-utils        \
+            bzip2           \
+            texinfo         \
+            patch           \
+            p7zip           \
+            cmake           \
+            ninja-build     \
+            make            \
+            curl            \
+            m4              \
+            gcc             \
+            g++
+
+      - name: cache toolchain
+        uses: actions/cache@v6
+        with:
+          path: |
+            bootstrap-*/
+            prefix-*/
+            x86_64-*-posix-seh-ucrt-v2
+            x86_64-*-posix-seh-ucrt-v3
+          key: toolchain-${{ matrix.crt }}-${{ matrix.uarch }}-${{ hashFiles('sources.sh', 'build-cross.sh') }}
+          restore-keys: |
+            toolchain-${{ matrix.crt }}-${{ matrix.uarch }}-
+
+      - name: build
+        run: ./build-cross.sh ${{ matrix.crt }} ${{ matrix.uarch }}
+
+      - name: upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: toolchain-${{ matrix.uarch }}-${{ matrix.crt }}
+          path: ./*.7z
+          retention-days: 1
+
+      - name: upload logs
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: build-logs-${{ matrix.uarch }}-${{ matrix.crt }}
+          path: logs/
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-26.04
+    steps:
+      - name: download all artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: ./artifacts
+          pattern: toolchain-*
+          merge-multiple: true
+
+      - name: list files
+        run: ls -la ./artifacts/
+
+      - name: Make Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: ./artifacts/*.7z
