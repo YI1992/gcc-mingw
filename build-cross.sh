@@ -147,6 +147,7 @@ run_logged "${LOG_DIR}/x-gcc-configure.log" \
   --prefix="${BOOTSTRAP}"                \
   --with-sysroot="${BOOTSTRAP}"          \
   --target="${TARGET}"                   \
+  --with-sysroot="${BOOTSTRAP}"          \
   --enable-static                        \
   --disable-shared                       \
   --disable-lto                          \
