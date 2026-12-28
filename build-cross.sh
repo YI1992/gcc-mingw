@@ -146,6 +146,7 @@ run_logged "${LOG_DIR}/x-gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                \
   --target="${TARGET}"                   \
+  --with-native-system-header-dir="${BOOTSTRAP}/inclue" \
   --enable-static                        \
   --disable-shared                       \
   --disable-lto                          \
@@ -175,6 +176,7 @@ run_logged "${LOG_DIR}/x-crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${BOOTSTRAP}"                                       \
   --with-sysroot="${BOOTSTRAP}"                                 \
+  --target="${TARGET}"                                          \
   --host="${TARGET}"                                            \
   --disable-dependency-tracking                                 \
   LDFLAGS="-static"                                             \
@@ -190,6 +192,7 @@ run_logged "${LOG_DIR}/x-winpthreads-configure.log" \
   --prefix="${BOOTSTRAP}"                    \
   --with-sysroot="${BOOTSTRAP}"              \
   --host="${TARGET}"                         \
+  --target="${TARGET}"                       \
   --disable-dependency-tracking              \
   --enable-static                            \
   --disable-shared                           \
