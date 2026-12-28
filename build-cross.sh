@@ -145,7 +145,6 @@ pushd_build "${BUILD}/x-gcc"
 run_logged "${LOG_DIR}/x-gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                \
-  --with-sysroot="${BOOTSTRAP}"          \
   --target="${TARGET}"                   \
   --with-sysroot="${BOOTSTRAP}"          \
   --with-native-system-header-dir="${BOOTSTRAP}/inclue" \
