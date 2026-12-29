@@ -180,7 +180,6 @@ run_logged "${LOG_DIR}/x-crt-configure.log" \
   --with-sysroot="${BOOTSTRAP}"                                 \
   --host="${TARGET}"                                            \
   --target="${TARGET}"                                          \
-  --disable-dependency-tracking                                 \
   LDFLAGS="-static"                                             \
   --enable-warnings=0                                           \
   ${EXTRA_CRT_ARGS}
