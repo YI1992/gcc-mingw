@@ -379,10 +379,10 @@ run_logged "${LOG_DIR}/cmake-configure.log" \
   -G Ninja                                       \
   -DCMAKE_BUILD_TYPE=Release                     \
   -DCMAKE_INSTALL_PREFIX="${FINAL}"              \
-  -DCMAKE_DATA_DIR=share/cmake-4                 \
-  -DCMAKE_DOC_DIR=share/cmake-4/doc              \
-  -DCMAKE_MAN_DIR=share/cmake-4/man              \
-  -DCMAKE_INFO_DIR=share/cmake-4/info            \
+  -DCMAKE_DATA_DIR=share/cmake-4.5                 \
+  -DCMAKE_DOC_DIR=share/cmake-4.5/doc              \
+  -DCMAKE_MAN_DIR=share/cmake-4.5/man              \
+  -DCMAKE_INFO_DIR=share/cmake-4.5/info            \
   -DCMAKE_C_COMPILER="gcc"                       \
   -DCMAKE_CXX_COMPILER="g++"                     \
   -DCMAKE_RC_COMPILER="windres"                  \
