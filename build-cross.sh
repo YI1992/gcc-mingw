@@ -246,7 +246,6 @@ run_logged "${LOG_DIR}/headers-configure.log" \
   --prefix="${FINAL}/${TARGET}"                                   \
   --build="${TARGET}"                    \
   --host="${TARGET}"                                              \
-  --target="${TARGET}"       \
   --with-default-win32-winnt=0x0A00                               \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/headers.log" make -j"${JOBS}"
@@ -261,7 +260,6 @@ run_logged "${LOG_DIR}/crt-configure.log" \
   --with-sysroot="${FINAL}/${TARGET}"                         \
   --build="${TARGET}"                    \
   --host="${TARGET}"                                          \
-  --target="${TARGET}"                   \
   --disable-dependency-tracking                               \
   --enable-warnings=0                                         \
   LDFLAGS="-static"                                           \
