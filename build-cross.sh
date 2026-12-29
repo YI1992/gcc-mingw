@@ -117,6 +117,7 @@ run_logged "${LOG_DIR}/x-binutils-configure.log" \
   "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                        \
   --with-sysroot="${BOOTSTRAP}"                  \
+  --host="${TARGET}"                             \
   --target="${TARGET}"                           \
   --enable-plugins                               \
   --disable-nls                                  \
@@ -134,6 +135,7 @@ run_logged "${LOG_DIR}/x-headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
   --prefix="${BOOTSTRAP}"                                           \
   --host="${TARGET}"                                                \
+  --target="${TARGET}"                   \
   --with-default-win32-winnt=0x0A00                                 \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
@@ -145,6 +147,7 @@ pushd_build "${BUILD}/x-gcc"
 run_logged "${LOG_DIR}/x-gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                \
+  --host="${TARGET}"                     \
   --target="${TARGET}"                   \
   --enable-static                        \
   --disable-shared                       \
@@ -175,8 +178,8 @@ run_logged "${LOG_DIR}/x-crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${BOOTSTRAP}"                                       \
   --with-sysroot="${BOOTSTRAP}"                                 \
-  --target="${TARGET}"                                          \
   --host="${TARGET}"                                            \
+  --target="${TARGET}"                                          \
   --disable-dependency-tracking                                 \
   LDFLAGS="-static"                                             \
   --enable-warnings=0                                           \
@@ -230,6 +233,7 @@ run_logged "${LOG_DIR}/gmp-configure.log" \
   "${SOURCE}/gmp-${GMP_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
   --host="${TARGET}"                     \
+  --target="${TARGET}"                   \
   --disable-shared                       \
   --enable-static                        \
   --enable-fat                           \
@@ -245,6 +249,7 @@ run_logged "${LOG_DIR}/mpfr-configure.log" \
   "${SOURCE}/mpfr-${MPFR_VERSION}/configure" \
   --prefix="${PREFIX}"                     \
   --host="${TARGET}"                       \
+  --target="${TARGET}"                     \
   --disable-shared                         \
   --enable-static                          \
   LDFLAGS="-static"                        \
@@ -258,6 +263,7 @@ run_logged "${LOG_DIR}/mpc-configure.log" \
   "${SOURCE}/mpc-${MPC_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
   --host="${TARGET}"                     \
+  --target="${TARGET}"                   \
   --disable-shared                       \
   --enable-static                        \
   LDFLAGS="-static"                      \
@@ -272,6 +278,7 @@ run_logged "${LOG_DIR}/isl-configure.log" \
   "${SOURCE}/isl-${ISL_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
   --host="${TARGET}"                     \
+  --target="${TARGET}"                   \
   --disable-shared                       \
   --enable-static                        \
   LDFLAGS="-static"                      \
@@ -330,6 +337,7 @@ run_logged "${LOG_DIR}/headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
   --prefix="${FINAL}/${TARGET}"                                   \
   --host="${TARGET}"                                              \
+  --target="${ARCH}-w64-mingw32"       \
   --with-default-win32-winnt=0x0A00                               \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/headers.log" make -j"${JOBS}"
@@ -343,6 +351,7 @@ run_logged "${LOG_DIR}/crt-configure.log" \
   --prefix="${FINAL}/${TARGET}"                               \
   --with-sysroot="${FINAL}/${TARGET}"                         \
   --host="${TARGET}"                                          \
+  --target="${ARCH}-w64-mingw32"       \
   --disable-dependency-tracking                               \
   --enable-warnings=0                                         \
   LDFLAGS="-static"                                           \
@@ -396,6 +405,7 @@ run_logged "${LOG_DIR}/winpthreads-configure.log" \
   --prefix="${FINAL}/${TARGET}"            \
   --with-sysroot="${FINAL}/${TARGET}"      \
   --host="${TARGET}"                       \
+  --target="${ARCH}-w64-mingw32"       \
   --disable-dependency-tracking            \
   --disable-shared                         \
   --enable-static                          \
@@ -492,6 +502,7 @@ run_logged "${LOG_DIR}/make-configure.log" \
   "${SOURCE}/make-${MAKE_VERSION}/configure" \
   --prefix="${FINAL}"                      \
   --host="${TARGET}"                       \
+  --target="${ARCH}-w64-mingw32"       \
   --disable-nls                            \
   --disable-rpath                          \
   --enable-case-insensitive-file-system    \
