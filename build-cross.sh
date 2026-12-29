@@ -65,7 +65,7 @@ EOF
 )"
 
 NAME=${ARCH}-${GCC_VERSION}-${MINGW_VERSION}-posix-seh-${CRT}-${UARCH}
-TARGET=${ARCH}-pc-linux-gnu
+TARGET=${ARCH}-w64-mingw32
 
 function pushd_build()
 {
@@ -120,7 +120,7 @@ run_logged "${LOG_DIR}/x-binutils-configure.log" \
   --build="${TARGET}"                            \
   --host="${TARGET}"                             \
   --target="${TARGET}"                           \
-  --enable-plugins                              \
+  --disable-plugins                              \
   --disable-nls                                  \
   --disable-shared                               \
   --enable-static                                \
@@ -142,7 +142,7 @@ run_logged "${LOG_DIR}/x-headers-configure.log" \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/x-headers-install.log" make install
-ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/usr"
+ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/mingw"
 popd
 
 pushd_build "${BUILD}/x-gcc"
@@ -182,8 +182,7 @@ run_logged "${LOG_DIR}/x-crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${BOOTSTRAP}"                                       \
   --with-sysroot="${BOOTSTRAP}"                                 \
-  --build="${TARGET}"                            \
-  --host="x86_64-w64-mingw32"                    \
+  --host="${TARGET}"                    \
   --disable-dependency-tracking                                 \
   LDFLAGS="-static"                                             \
   --enable-warnings=0                                           \
@@ -197,9 +196,7 @@ run_logged "${LOG_DIR}/x-winpthreads-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
   --prefix="${BOOTSTRAP}"                    \
   --with-sysroot="${BOOTSTRAP}"              \
-  --build="${TARGET}"                            \
   --host="${TARGET}"                             \
-  --target="${TARGET}"                           \
   --disable-dependency-tracking              \
   --enable-static                            \
   --disable-shared                           \
