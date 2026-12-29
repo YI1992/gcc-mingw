@@ -182,7 +182,8 @@ run_logged "${LOG_DIR}/x-crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${BOOTSTRAP}"                                       \
   --with-sysroot="${BOOTSTRAP}"                                 \
-  --host="x86_64-w64-mingw32"                             \
+  --build="${TARGET}"                            \
+  --host="x86_64-w64-mingw32"                    \
   --disable-dependency-tracking                                 \
   LDFLAGS="-static"                                             \
   --enable-warnings=0                                           \
