@@ -117,6 +117,7 @@ run_logged "${LOG_DIR}/x-binutils-configure.log" \
   "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                        \
   --with-sysroot="${BOOTSTRAP}"                  \
+  --build="${TARGET}"                            \
   --host="${TARGET}"                             \
   --target="${TARGET}"                           \
   --enable-plugins                               \
@@ -134,6 +135,7 @@ pushd_build "${BUILD}/x-mingw-w64-headers"
 run_logged "${LOG_DIR}/x-headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
   --prefix="${BOOTSTRAP}"                                           \
+  --build="${TARGET}"               \
   --host="${TARGET}"                                                \
   --target="${TARGET}"                   \
   --with-default-win32-winnt=0x0A00                                 \
@@ -147,6 +149,7 @@ pushd_build "${BUILD}/x-gcc"
 run_logged "${LOG_DIR}/x-gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                \
+  --build="${TARGET}"               \
   --host="${TARGET}"                     \
   --target="${TARGET}"                   \
   --enable-static                        \
@@ -178,6 +181,7 @@ run_logged "${LOG_DIR}/x-crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${BOOTSTRAP}"                                       \
   --with-sysroot="${BOOTSTRAP}"                                 \
+  --build="${TARGET}"                                           \
   --host="${TARGET}"                                            \
   --target="${TARGET}"                                          \
   LDFLAGS="-static"                                             \
@@ -192,6 +196,7 @@ run_logged "${LOG_DIR}/x-winpthreads-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
   --prefix="${BOOTSTRAP}"                    \
   --with-sysroot="${BOOTSTRAP}"              \
+  --build="${TARGET}"                        \
   --host="${TARGET}"                         \
   --target="${TARGET}"                       \
   --disable-dependency-tracking              \
@@ -231,6 +236,7 @@ pushd_build "${BUILD}/gmp"
 run_logged "${LOG_DIR}/gmp-configure.log" \
   "${SOURCE}/gmp-${GMP_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
+  --build="${TARGET}"                    \
   --host="${TARGET}"                     \
   --target="${TARGET}"                   \
   --disable-shared                       \
@@ -247,6 +253,7 @@ pushd_build "${BUILD}/mpfr"
 run_logged "${LOG_DIR}/mpfr-configure.log" \
   "${SOURCE}/mpfr-${MPFR_VERSION}/configure" \
   --prefix="${PREFIX}"                     \
+  --build="${TARGET}"                      \
   --host="${TARGET}"                       \
   --target="${TARGET}"                     \
   --disable-shared                         \
@@ -261,6 +268,7 @@ pushd_build "${BUILD}/mpc"
 run_logged "${LOG_DIR}/mpc-configure.log" \
   "${SOURCE}/mpc-${MPC_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
+  --build="${TARGET}"                    \
   --host="${TARGET}"                     \
   --target="${TARGET}"                   \
   --disable-shared                       \
@@ -276,6 +284,7 @@ pushd_build "${BUILD}/isl"
 run_logged "${LOG_DIR}/isl-configure.log" \
   "${SOURCE}/isl-${ISL_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
+  --build="${TARGET}"                    \
   --host="${TARGET}"                     \
   --target="${TARGET}"                   \
   --disable-shared                       \
@@ -311,6 +320,7 @@ run_logged "${LOG_DIR}/binutils-configure.log" \
   "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
   --prefix="${FINAL}"                              \
   --with-sysroot="${FINAL}"                        \
+  --build="${TARGET}"                              \
   --host="${TARGET}"                               \
   --target="${ARCH}-w64-mingw32"                   \
   --enable-lto                                   \
@@ -335,6 +345,7 @@ pushd_build "${BUILD}/mingw-w64-headers"
 run_logged "${LOG_DIR}/headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
   --prefix="${FINAL}/${TARGET}"                                   \
+  --build="${TARGET}"                    \
   --host="${TARGET}"                                              \
   --target="${ARCH}-w64-mingw32"       \
   --with-default-win32-winnt=0x0A00                               \
@@ -349,6 +360,7 @@ run_logged "${LOG_DIR}/crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${FINAL}/${TARGET}"                               \
   --with-sysroot="${FINAL}/${TARGET}"                         \
+  --build="${TARGET}"                    \
   --host="${TARGET}"                                          \
   --target="${ARCH}-w64-mingw32"       \
   --disable-dependency-tracking                               \
@@ -364,6 +376,7 @@ run_logged "${LOG_DIR}/gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
   --prefix="${FINAL}"                  \
   --with-sysroot="${FINAL}"            \
+  --build="${TARGET}"                  \
   --target="${ARCH}-w64-mingw32"       \
   --host="${TARGET}"                   \
   --disable-dependency-tracking        \
@@ -403,8 +416,9 @@ run_logged "${LOG_DIR}/winpthreads-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
   --prefix="${FINAL}/${TARGET}"            \
   --with-sysroot="${FINAL}/${TARGET}"      \
+  --build="${TARGET}"                      \
   --host="${TARGET}"                       \
-  --target="${ARCH}-w64-mingw32"       \
+  --target="${ARCH}-w64-mingw32"           \
   --disable-dependency-tracking            \
   --disable-shared                         \
   --enable-static                          \
@@ -500,6 +514,7 @@ pushd_build "${BUILD}/make"
 run_logged "${LOG_DIR}/make-configure.log" \
   "${SOURCE}/make-${MAKE_VERSION}/configure" \
   --prefix="${FINAL}"                      \
+  --build="${TARGET}"                      \
   --host="${TARGET}"                       \
   --target="${ARCH}-w64-mingw32"       \
   --disable-nls                            \
