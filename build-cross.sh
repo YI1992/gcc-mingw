@@ -104,113 +104,12 @@ CROSS_STAMP="${PREFIX}/.cross-complete"
 CROSS_READY=0
 if [ -f "${CROSS_STAMP}" ] \
    && [ "$(cat "${CROSS_STAMP}")" = "${CORE_BUILD_ID}" ] \
-   && [ -x "${BOOTSTRAP}/bin/${TARGET}-gcc" ] \
    && [ -d "${PREFIX}/lib" ]; then
-  echo ">>> cross toolchain already built (core id match), skipping bootstrap + dependencies"
+  echo ">>> cross toolchain already built (core id match), skipping dependencies"
   CROSS_READY=1
 fi
 
 if [ "${CROSS_READY}" -eq 0 ]; then
-
-pushd_build "${BUILD}/x-binutils"
-run_logged "${LOG_DIR}/x-binutils-configure.log" \
-  "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
-  --prefix="${BOOTSTRAP}"                        \
-  --with-sysroot="${BOOTSTRAP}"                  \
-  --build="${TARGET}"                            \
-  --host="${TARGET}"                             \
-  --target="${TARGET}"                           \
-  --enable-plugins                               \
-  --disable-nls                                  \
-  --disable-shared                               \
-  --enable-static                                \
-  --disable-multilib                             \
-  --disable-werror                               \
-  LDFLAGS="-static"
-run_logged "${LOG_DIR}/x-binutils.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-binutils-install.log" make install
-popd
-
-pushd_build "${BUILD}/x-mingw-w64-headers"
-run_logged "${LOG_DIR}/x-headers-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
-  --prefix="${BOOTSTRAP}"                                           \
-  --build="${TARGET}"               \
-  --host="${TARGET}"                                                \
-  --target="${TARGET}"                   \
-  --with-default-win32-winnt=0x0A00                                 \
-  ${EXTRA_CRT_ARGS}
-run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-headers-install.log" make install
-ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/mingw"
-popd
-
-pushd_build "${BUILD}/x-gcc"
-run_logged "${LOG_DIR}/x-gcc-configure.log" \
-  "${SOURCE}/gcc-${GCC_VERSION}/configure" \
-  --prefix="${BOOTSTRAP}"                \
-  --build="${TARGET}"               \
-  --host="${TARGET}"                     \
-  --target="${TARGET}"                   \
-  --enable-static                        \
-  --disable-shared                       \
-  --disable-lto                          \
-  --disable-nls                          \
-  --disable-multilib                     \
-  --disable-werror                       \
-  --disable-libgomp                      \
-  --enable-tls                           \
-  --enable-languages=c,c++               \
-  --enable-threads=posix                 \
-  --enable-checking=release              \
-  --enable-large-address-aware           \
-  --enable-libstdcxx-threads             \
-  --disable-libstdcxx-pch                \
-  --disable-libstdcxx-verbose            \
-  --disable-bootstrap                    \
-  CFLAGS="${GCC_OPT_FLAGS}"              \
-  CXXFLAGS="${GCC_OPT_FLAGS}"            \
-  LDFLAGS="-static"                      \
-  ${EXTRA_GCC_ARGS}
-run_logged "${LOG_DIR}/x-gcc.log" make -j"${JOBS}" all-gcc
-run_logged "${LOG_DIR}/x-gcc-install-gcc.log" make install-gcc
-popd
-
-pushd_build "${BUILD}/x-mingw-w64-crt"
-run_logged "${LOG_DIR}/x-crt-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
-  --prefix="${BOOTSTRAP}"                                       \
-  --with-sysroot="${BOOTSTRAP}"                                 \
-  --build="${TARGET}"                                           \
-  --host="${TARGET}"                                            \
-  --target="${TARGET}"                                          \
-  LDFLAGS="-static"                                             \
-  --enable-warnings=0                                           \
-  ${EXTRA_CRT_ARGS}
-run_logged "${LOG_DIR}/x-crt.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-crt-install.log" make install
-popd
-
-pushd_build "${BUILD}/x-mingw-w64-winpthreads"
-run_logged "${LOG_DIR}/x-winpthreads-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
-  --prefix="${BOOTSTRAP}"                    \
-  --with-sysroot="${BOOTSTRAP}"              \
-  --build="${TARGET}"                        \
-  --host="${TARGET}"                         \
-  --target="${TARGET}"                       \
-  --disable-dependency-tracking              \
-  --enable-static                            \
-  --disable-shared                           \
-  LDFLAGS="-static"
-run_logged "${LOG_DIR}/x-winpthreads.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-winpthreads-install.log" make install
-popd
-
-pushd "${BUILD}/x-gcc"
-run_logged "${LOG_DIR}/x-gcc-all.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-gcc-all-install.log" make install
-popd
 
 pushd_build "${BUILD}/zstd"
 run_logged "${LOG_DIR}/zstd-configure.log" \
@@ -220,8 +119,8 @@ run_logged "${LOG_DIR}/zstd-configure.log" \
   -DCMAKE_INSTALL_PREFIX="${PREFIX}"             \
   -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER      \
   -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY       \
-  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
-  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
+  -DCMAKE_C_COMPILER="gcc"             \
+  -DCMAKE_CXX_COMPILER="g++"           \
   -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
   -DZSTD_BUILD_STATIC=ON                         \
   -DZSTD_BUILD_SHARED=OFF                        \
@@ -242,7 +141,7 @@ run_logged "${LOG_DIR}/gmp-configure.log" \
   --disable-shared                       \
   --enable-static                        \
   --enable-fat                           \
-  CC="${TARGET}-gcc"                     \
+  CC="gcc"                     \
   LDFLAGS="-static"                      \
   CFLAGS="-O2 -std=gnu17"
 run_logged "${LOG_DIR}/gmp.log" make -j"${JOBS}"
@@ -259,7 +158,7 @@ run_logged "${LOG_DIR}/mpfr-configure.log" \
   --disable-shared                         \
   --enable-static                          \
   LDFLAGS="-static"                        \
-  --with-gmp-build="${BUILD}/gmp"
+  --with-gmp="${PREFIX}"
 run_logged "${LOG_DIR}/mpfr.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/mpfr-install.log" make install
 popd
@@ -296,7 +195,7 @@ run_logged "${LOG_DIR}/isl-install.log" make install
 popd
 
 echo "${CORE_BUILD_ID}" > "${CROSS_STAMP}"
-echo ">>> cross toolchain build complete"
+echo ">>> dependencies build complete"
 
 fi
 
@@ -464,9 +363,9 @@ run_logged "${LOG_DIR}/cmake-configure.log" \
   -DCMAKE_DOC_DIR=share/cmake-4/doc              \
   -DCMAKE_MAN_DIR=share/cmake-4/man              \
   -DCMAKE_INFO_DIR=share/cmake-4/info            \
-  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
-  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
-  -DCMAKE_RC_COMPILER="${TARGET}-windres"        \
+  -DCMAKE_C_COMPILER="gcc"             \
+  -DCMAKE_CXX_COMPILER="g++"           \
+  -DCMAKE_RC_COMPILER="windres"        \
   -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
   -DCMAKE_BOOTSTRAP=ON                           \
   -DBUILD_TESTING=OFF
@@ -477,7 +376,7 @@ echo "${CMAKE_BUILD_ID}" > "${CMAKE_STAMP}"
 echo ">>> cmake build complete"
 fi
 
-# ---- Ninja + Make + ccache ----
+# ---- Ninja + Make ----
 MISC_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
 NINJA=${NINJA_VERSION}
 MAKE=${MAKE_VERSION}
@@ -502,8 +401,8 @@ run_logged "${LOG_DIR}/ninja-configure.log" \
   cmake "${SOURCE}/ninja-${NINJA_VERSION}"       \
   -G Ninja                                       \
   -DCMAKE_BUILD_TYPE=Release                     \
-  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
-  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
+  -DCMAKE_C_COMPILER="gcc"             \
+  -DCMAKE_CXX_COMPILER="g++"           \
   -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
   -DBUILD_TESTING=OFF
 run_logged "${LOG_DIR}/ninja-build.log" ninja -j"${JOBS}"
