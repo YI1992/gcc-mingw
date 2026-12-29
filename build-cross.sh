@@ -117,8 +117,6 @@ run_logged "${LOG_DIR}/x-binutils-configure.log" \
   "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                        \
   --with-sysroot="${BOOTSTRAP}"                  \
-  --build="${TARGET}"                            \
-  --host="${TARGET}"                             \
   --target="${TARGET}"                           \
   --disable-plugins                              \
   --disable-nls                                  \
@@ -135,9 +133,7 @@ pushd_build "${BUILD}/x-mingw-w64-headers"
 run_logged "${LOG_DIR}/x-headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
   --prefix="${BOOTSTRAP}"                                           \
-  --build="${TARGET}"                            \
   --host="${TARGET}"                             \
-  --target="${TARGET}"                           \
   --with-default-win32-winnt=0x0A00                                 \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
@@ -150,8 +146,6 @@ run_logged "${LOG_DIR}/x-gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                \
   --with-sysroot="${BOOTSTRAP}"          \
-  --build="${TARGET}"                            \
-  --host="${TARGET}"                             \
   --target="${TARGET}"                           \
   --enable-static                        \
   --disable-shared                       \
@@ -234,9 +228,7 @@ pushd_build "${BUILD}/gmp"
 run_logged "${LOG_DIR}/gmp-configure.log" \
   "${SOURCE}/gmp-${GMP_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
-  --build="${TARGET}"                            \
   --host="${TARGET}"                             \
-  --target="${TARGET}"                           \
   --disable-shared                       \
   --enable-static                        \
   --enable-fat                           \
