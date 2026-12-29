@@ -208,7 +208,8 @@ echo ">>> cross dependencies build complete"
 fi
 
 # ---------------------------------------------------------------------------
-# 阶段 C 核心部分：binutils / mingw-w64 / gcc
+# 阶段 C 核心部分：
+# 顺序：binutils → headers → GCC 最小构建 → CRT → winpthreads → GCC 完整构建
 # ---------------------------------------------------------------------------
 FINAL_CORE_STAMP="${FINAL}/.final-core-complete"
 FINAL_CORE_READY=0
@@ -222,6 +223,7 @@ fi
 
 if [ "${FINAL_CORE_READY}" -eq 0 ]; then
 
+# ---- 1. binutils ----
 pushd_build "${BUILD_DIR}/binutils"
 run_logged "${LOG_DIR}/binutils-configure.log" \
   "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
@@ -248,6 +250,7 @@ run_logged "${LOG_DIR}/binutils.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/binutils-install.log" make install
 popd
 
+# ---- 2. mingw-w64 headers ----
 pushd_build "${BUILD_DIR}/mingw-w64-headers"
 run_logged "${LOG_DIR}/headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
@@ -261,21 +264,7 @@ run_logged "${LOG_DIR}/headers-install.log" make install
 ln -sTf "${FINAL}/${TARGET}" "${FINAL}/mingw"
 popd
 
-pushd_build "${BUILD_DIR}/mingw-w64-crt"
-run_logged "${LOG_DIR}/crt-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
-  --prefix="${FINAL}/${TARGET}"                               \
-  --with-sysroot="${FINAL}/${TARGET}"                         \
-  --build="${BUILD}"                                          \
-  --host="${MINGW_TARGET}"                                    \
-  --disable-dependency-tracking                               \
-  --enable-warnings=0                                         \
-  LDFLAGS="-static"                                           \
-  ${EXTRA_CRT_ARGS}
-run_logged "${LOG_DIR}/crt.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/crt-install.log" make install
-popd
-
+# ---- 3. GCC 最小构建（all-gcc + install-gcc），供 CRT 使用 ----
 pushd_build "${BUILD_DIR}/gcc"
 run_logged "${LOG_DIR}/gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
@@ -312,10 +301,30 @@ run_logged "${LOG_DIR}/gcc-configure.log" \
   --with-mpc="${PREFIX}"               \
   --with-isl="${PREFIX}"               \
   --with-zstd="${PREFIX}"
-run_logged "${LOG_DIR}/gcc.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/gcc-install.log" make install
+run_logged "${LOG_DIR}/gcc-all-gcc.log" make -j"${JOBS}" all-gcc
+run_logged "${LOG_DIR}/gcc-install-gcc.log" make install-gcc
 popd
 
+# 把 FINAL/bin 加入 PATH，让 CRT/winpthreads 的 configure 能找到交叉 GCC
+export PATH="${FINAL}/bin:${PATH}"
+
+# ---- 4. mingw-w64 crt（用第 3 步的最小 GCC）----
+pushd_build "${BUILD_DIR}/mingw-w64-crt"
+run_logged "${LOG_DIR}/crt-configure.log" \
+  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
+  --prefix="${FINAL}/${TARGET}"                               \
+  --with-sysroot="${FINAL}/${TARGET}"                         \
+  --build="${BUILD}"                                          \
+  --host="${MINGW_TARGET}"                                    \
+  --disable-dependency-tracking                               \
+  --enable-warnings=0                                         \
+  LDFLAGS="-static"                                           \
+  ${EXTRA_CRT_ARGS}
+run_logged "${LOG_DIR}/crt.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/crt-install.log" make install
+popd
+
+# ---- 5. winpthreads ----
 pushd_build "${BUILD_DIR}/mingw-w64-winpthreads"
 run_logged "${LOG_DIR}/winpthreads-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
@@ -329,6 +338,12 @@ run_logged "${LOG_DIR}/winpthreads-configure.log" \
   LDFLAGS="-static"
 run_logged "${LOG_DIR}/winpthreads.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/winpthreads-install.log" make install
+popd
+
+# ---- 6. GCC 完整构建（all + install，构建运行时库）----
+pushd "${BUILD_DIR}/gcc"
+run_logged "${LOG_DIR}/gcc-all.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/gcc-install.log" make install
 popd
 
 echo "${CORE_BUILD_ID}" > "${FINAL_CORE_STAMP}"
