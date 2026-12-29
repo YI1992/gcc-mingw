@@ -133,7 +133,7 @@ pushd_build "${BUILD}/x-mingw-w64-headers"
 run_logged "${LOG_DIR}/x-headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
   --prefix="${BOOTSTRAP}"                                           \
-  --target="${TARGET}"                             \
+  --host="${TARGET}"                             \
   --with-default-win32-winnt=0x0A00                                 \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
@@ -176,7 +176,7 @@ run_logged "${LOG_DIR}/x-crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${BOOTSTRAP}"                                       \
   --with-sysroot="${BOOTSTRAP}"                                 \
-  --target="${TARGET}"                    \
+  --host="${TARGET}"                    \
   --disable-dependency-tracking                                 \
   LDFLAGS="-static"                                             \
   --enable-warnings=0                                           \
@@ -190,7 +190,7 @@ run_logged "${LOG_DIR}/x-winpthreads-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
   --prefix="${BOOTSTRAP}"                    \
   --with-sysroot="${BOOTSTRAP}"              \
-  --target="${TARGET}"                             \
+  --host="${TARGET}"                             \
   --disable-dependency-tracking              \
   --enable-static                            \
   --disable-shared                           \
@@ -327,7 +327,7 @@ pushd_build "${BUILD}/mingw-w64-headers"
 run_logged "${LOG_DIR}/headers-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
   --prefix="${FINAL}/${TARGET}"                                   \
-  --target="${TARGET}"                 \
+  --host="${TARGET}"                 \
   --with-default-win32-winnt=0x0A00                               \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/headers.log" make -j"${JOBS}"
@@ -340,7 +340,7 @@ run_logged "${LOG_DIR}/crt-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
   --prefix="${FINAL}/${TARGET}"                               \
   --with-sysroot="${FINAL}/${TARGET}"                         \
-  --target="${TARGET}"                 \
+  --host="${TARGET}"                 \
   --disable-dependency-tracking                               \
   --enable-warnings=0                                         \
   LDFLAGS="-static"                                           \
@@ -392,7 +392,7 @@ run_logged "${LOG_DIR}/winpthreads-configure.log" \
   "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
   --prefix="${FINAL}/${TARGET}"            \
   --with-sysroot="${FINAL}/${TARGET}"      \
-  --target="${TARGET}"                 \
+  --host="${TARGET}"                 \
   --disable-dependency-tracking            \
   --disable-shared                         \
   --enable-static                          \
