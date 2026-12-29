@@ -120,7 +120,7 @@ run_logged "${LOG_DIR}/x-binutils-configure.log" \
   --build="${TARGET}"                            \
   --host="${TARGET}"                             \
   --target="${TARGET}"                           \
-  --disable-plugins                              \
+  --enable-plugins                              \
   --disable-nls                                  \
   --disable-shared                               \
   --enable-static                                \
