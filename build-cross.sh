@@ -142,7 +142,7 @@ run_logged "${LOG_DIR}/x-headers-configure.log" \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/x-headers-install.log" make install
-ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/mingw"
+ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/usr"
 popd
 
 pushd_build "${BUILD}/x-gcc"
@@ -150,7 +150,6 @@ run_logged "${LOG_DIR}/x-gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
   --prefix="${BOOTSTRAP}"                \
   --with-sysroot="${BOOTSTRAP}"          \
-  --with-native-system-header-dir="${BOOTSTRAP}/inclue" \
   --build="${TARGET}"                            \
   --host="${TARGET}"                             \
   --target="${TARGET}"                           \
@@ -355,7 +354,7 @@ run_logged "${LOG_DIR}/headers-configure.log" \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/headers.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/headers-install.log" make install
-ln -sTf "${FINAL}/${TARGET}" "${FINAL}/mingw"
+ln -sTf "${FINAL}/${TARGET}" "${FINAL}/usr"
 popd
 
 pushd_build "${BUILD}/mingw-w64-crt"
