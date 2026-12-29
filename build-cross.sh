@@ -243,7 +243,6 @@ pushd_build "${BUILD}/mpfr"
 run_logged "${LOG_DIR}/mpfr-configure.log" \
   "${SOURCE}/mpfr-${MPFR_VERSION}/configure" \
   --prefix="${PREFIX}"                     \
-  --build="${TARGET}"                            \
   --host="${TARGET}"                             \
   --target="${TARGET}"                           \
   --disable-shared                         \
@@ -258,7 +257,6 @@ pushd_build "${BUILD}/mpc"
 run_logged "${LOG_DIR}/mpc-configure.log" \
   "${SOURCE}/mpc-${MPC_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
-  --build="${TARGET}"                            \
   --host="${TARGET}"                             \
   --target="${TARGET}"                           \
   --disable-shared                       \
@@ -274,7 +272,6 @@ pushd_build "${BUILD}/isl"
 run_logged "${LOG_DIR}/isl-configure.log" \
   "${SOURCE}/isl-${ISL_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
-  --build="${TARGET}"                            \
   --host="${TARGET}"                             \
   --target="${TARGET}"                           \
   --disable-shared                       \
@@ -311,8 +308,8 @@ run_logged "${LOG_DIR}/binutils-configure.log" \
   --prefix="${FINAL}"                              \
   --with-sysroot="${FINAL}"                        \
   --build="${TARGET}"                            \
-  --host="${TARGET}"                             \
-  --target="${ARCH}-w64-mingw32"                 \
+  --host="x86_64-pc-linux-gnu"                   \
+  --target="${TARGET}"                           \
   --enable-lto                                   \
   --disable-shared                               \
   --enable-static                                \
