@@ -416,44 +416,44 @@ fi
 # ---------------------------------------------------------------------------
 
 # ---- CMake ----
-CMAKE_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
-CMAKE=${CMAKE_VERSION}
-CRT=${CRT}
-UARCH=${UARCH}
-EOF
-)"
-CMAKE_STAMP="${FINAL}/.cmake-complete"
-CMAKE_READY=0
-if [ -f "${CMAKE_STAMP}" ] \
-   && [ "$(cat "${CMAKE_STAMP}")" = "${CMAKE_BUILD_ID}" ] \
-   && [ -x "${FINAL}/bin/cmake" ]; then
-  echo ">>> cmake already built (id match), skipping"
-  CMAKE_READY=1
-fi
+#CMAKE_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
+#CMAKE=${CMAKE_VERSION}
+#CRT=${CRT}
+#UARCH=${UARCH}
+#EOF
+#)"
+#CMAKE_STAMP="${FINAL}/.cmake-complete"
+#CMAKE_READY=0
+#if [ -f "${CMAKE_STAMP}" ] \
+#   && [ "$(cat "${CMAKE_STAMP}")" = "${CMAKE_BUILD_ID}" ] \
+#   && [ -x "${FINAL}/bin/cmake" ]; then
+#  echo ">>> cmake already built (id match), skipping"
+#  CMAKE_READY=1
+#fi
 
-if [ "${CMAKE_READY}" -eq 0 ]; then
-pushd_build "${BUILD}/cmake"
-run_logged "${LOG_DIR}/cmake-configure.log" \
-  cmake "${SOURCE}/cmake-${CMAKE_VERSION}"       \
-  -G Ninja                                       \
-  -DCMAKE_BUILD_TYPE=Release                     \
-  -DCMAKE_INSTALL_PREFIX="${FINAL}"              \
-  -DCMAKE_DATA_DIR=share/cmake-4.5                 \
-  -DCMAKE_DOC_DIR=share/cmake-4.5/doc              \
-  -DCMAKE_MAN_DIR=share/cmake-4.5/man              \
-  -DCMAKE_INFO_DIR=share/cmake-4.5/info            \
-  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
-  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
-  -DCMAKE_RC_COMPILER="${TARGET}-windres"        \
-  -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
-  -DCMAKE_BOOTSTRAP=ON                           \
-  -DBUILD_TESTING=OFF
-run_logged "${LOG_DIR}/cmake-build.log" ninja -j"${JOBS}"
-run_logged "${LOG_DIR}/cmake-install.log" ninja install
-popd
-echo "${CMAKE_BUILD_ID}" > "${CMAKE_STAMP}"
-echo ">>> cmake build complete"
-fi
+#if [ "${CMAKE_READY}" -eq 0 ]; then
+#pushd_build "${BUILD}/cmake"
+#run_logged "${LOG_DIR}/cmake-configure.log" \
+#  cmake "${SOURCE}/cmake-${CMAKE_VERSION}"       \
+#  -G Ninja                                       \
+#  -DCMAKE_BUILD_TYPE=Release                     \
+#  -DCMAKE_INSTALL_PREFIX="${FINAL}"              \
+#  -DCMAKE_DATA_DIR=share/cmake-4.5                 \
+#  -DCMAKE_DOC_DIR=share/cmake-4.5/doc              \
+#  -DCMAKE_MAN_DIR=share/cmake-4.5/man              \
+#  -DCMAKE_INFO_DIR=share/cmake-4.5/info            \
+#  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
+#  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
+#  -DCMAKE_RC_COMPILER="${TARGET}-windres"        \
+#  -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
+#  -DCMAKE_BOOTSTRAP=ON                           \
+#  -DBUILD_TESTING=OFF
+#run_logged "${LOG_DIR}/cmake-build.log" ninja -j"${JOBS}"
+#run_logged "${LOG_DIR}/cmake-install.log" ninja install
+#popd
+#echo "${CMAKE_BUILD_ID}" > "${CMAKE_STAMP}"
+#echo ">>> cmake build complete"
+#fi
 
 # ---- Ninja + Make ----
 MISC_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
