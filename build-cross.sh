@@ -456,24 +456,24 @@ fi
 #fi
 
 # ---- Ninja + Make ----
-MISC_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
+#MISC_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
 #NINJA=${NINJA_VERSION}
-MAKE=${MAKE_VERSION}
-CRT=${CRT}
-UARCH=${UARCH}
-EOF
-)"
-MISC_STAMP="${FINAL}/.misc-complete"
-MISC_READY=0
-if [ -f "${MISC_STAMP}" ] \
-   && [ "$(cat "${MISC_STAMP}")" = "${MISC_BUILD_ID}" ] \
+#MAKE=${MAKE_VERSION}
+#CRT=${CRT}
+#UARCH=${UARCH}
+#EOF
+#)"
+#MISC_STAMP="${FINAL}/.misc-complete"
+#MISC_READY=0
+#if [ -f "${MISC_STAMP}" ] \
+#   && [ "$(cat "${MISC_STAMP}")" = "${MISC_BUILD_ID}" ] \
 #   && [ -x "${FINAL}/bin/ninja" ] \
-   && [ -x "${FINAL}/bin/make" ] ; then
-  echo ">>> ninja/make already built (id match), skipping"
-  MISC_READY=1
-fi
+#   && [ -x "${FINAL}/bin/make" ] ; then
+#  echo ">>> ninja/make already built (id match), skipping"
+#  MISC_READY=1
+#fi
 
-if [ "${MISC_READY}" -eq 0 ]; then
+#if [ "${MISC_READY}" -eq 0 ]; then
 #pushd_build "${BUILD}/ninja"
 #run_logged "${LOG_DIR}/ninja-configure.log" \
 #  cmake "${SOURCE}/ninja-${NINJA_VERSION}"       \
@@ -488,24 +488,24 @@ if [ "${MISC_READY}" -eq 0 ]; then
 #run_logged "${LOG_DIR}/ninja-install.log" ninja install
 #popd
 
-pushd_build "${BUILD}/make"
-run_logged "${LOG_DIR}/make-configure.log" \
-  "${SOURCE}/make-${MAKE_VERSION}/configure" \
-  --prefix="${FINAL}"                      \
-  --host="$HOST"                             \
-  --target="${TARGET}"                           \
-  --disable-nls                            \
-  --disable-rpath                          \
-  --enable-case-insensitive-file-system    \
-  LDFLAGS="-static"                        \
-  CFLAGS="-O2 -std=gnu17"
-run_logged "${LOG_DIR}/make.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/make-install.log" make install
-popd
+#pushd_build "${BUILD}/make"
+#run_logged "${LOG_DIR}/make-configure.log" \
+#  "${SOURCE}/make-${MAKE_VERSION}/configure" \
+#  --prefix="${FINAL}"                      \
+#  --host="$HOST"                             \
+#  --target="${TARGET}"                           \
+#  --disable-nls                            \
+#  --disable-rpath                          \
+#  --enable-case-insensitive-file-system    \
+#  LDFLAGS="-static"                        \
+#  CFLAGS="-O2 -std=gnu17"
+#run_logged "${LOG_DIR}/make.log" make -j"${JOBS}"
+#run_logged "${LOG_DIR}/make-install.log" make install
+#popd
 
-echo "${MISC_BUILD_ID}" > "${MISC_STAMP}"
-echo ">>> ninja/make build complete"
-fi
+#echo "${MISC_BUILD_ID}" > "${MISC_STAMP}"
+#echo ">>> ninja/make build complete"
+#fi
 
 # ---------------------------------------------------------------------------
 # 清理与打包
