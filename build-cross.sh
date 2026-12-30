@@ -457,7 +457,7 @@ fi
 
 # ---- Ninja + Make ----
 MISC_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
-NINJA=${NINJA_VERSION}
+#NINJA=${NINJA_VERSION}
 MAKE=${MAKE_VERSION}
 CRT=${CRT}
 UARCH=${UARCH}
@@ -467,26 +467,26 @@ MISC_STAMP="${FINAL}/.misc-complete"
 MISC_READY=0
 if [ -f "${MISC_STAMP}" ] \
    && [ "$(cat "${MISC_STAMP}")" = "${MISC_BUILD_ID}" ] \
-   && [ -x "${FINAL}/bin/ninja" ] \
+#   && [ -x "${FINAL}/bin/ninja" ] \
    && [ -x "${FINAL}/bin/make" ] ; then
   echo ">>> ninja/make already built (id match), skipping"
   MISC_READY=1
 fi
 
 if [ "${MISC_READY}" -eq 0 ]; then
-pushd_build "${BUILD}/ninja"
-run_logged "${LOG_DIR}/ninja-configure.log" \
-  cmake "${SOURCE}/ninja-${NINJA_VERSION}"       \
-  -G Ninja                                       \
-  -DCMAKE_BUILD_TYPE=Release                     \
-  -DCMAKE_INSTALL_PREFIX="${FINAL}"              \
-  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
-  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
-  -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
-  -DBUILD_TESTING=OFF
-run_logged "${LOG_DIR}/ninja-build.log" ninja -j"${JOBS}"
-run_logged "${LOG_DIR}/ninja-install.log" ninja install
-popd
+#pushd_build "${BUILD}/ninja"
+#run_logged "${LOG_DIR}/ninja-configure.log" \
+#  cmake "${SOURCE}/ninja-${NINJA_VERSION}"       \
+#  -G Ninja                                       \
+#  -DCMAKE_BUILD_TYPE=Release                     \
+#  -DCMAKE_INSTALL_PREFIX="${FINAL}"              \
+#  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
+#  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
+#  -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
+#  -DBUILD_TESTING=OFF
+#run_logged "${LOG_DIR}/ninja-build.log" ninja -j"${JOBS}"
+#run_logged "${LOG_DIR}/ninja-install.log" ninja install
+#popd
 
 pushd_build "${BUILD}/make"
 run_logged "${LOG_DIR}/make-configure.log" \
