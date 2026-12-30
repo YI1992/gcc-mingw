@@ -142,7 +142,7 @@ run_logged "${LOG_DIR}/gmp-configure.log" \
   --disable-shared                       \
   --enable-static                        \
   --enable-fat                           \
-  CC="${TARGET}-gcc"                     \
+  CC="gcc"                     \
   LDFLAGS="-static"                      \
   CFLAGS="-O2 -std=gnu17"
 run_logged "${LOG_DIR}/gmp.log" make -j"${JOBS}"
