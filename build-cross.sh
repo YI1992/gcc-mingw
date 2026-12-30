@@ -66,6 +66,7 @@ EOF
 
 NAME=${ARCH}-${GCC_VERSION}-${MINGW_VERSION}-posix-seh-${CRT}-${UARCH}
 TARGET=${ARCH}-w64-mingw32
+HOST=${ARCH}-pc-linux-gnu
 
 function pushd_build()
 {
@@ -228,7 +229,7 @@ pushd_build "${BUILD}/gmp"
 run_logged "${LOG_DIR}/gmp-configure.log" \
   "${SOURCE}/gmp-${GMP_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
-  --target="${TARGET}"                             \
+  --host="$HOST"                             \
   --disable-shared                       \
   --enable-static                        \
   --enable-fat                           \
@@ -243,7 +244,7 @@ pushd_build "${BUILD}/mpfr"
 run_logged "${LOG_DIR}/mpfr-configure.log" \
   "${SOURCE}/mpfr-${MPFR_VERSION}/configure" \
   --prefix="${PREFIX}"                     \
-  --target="${TARGET}"                           \
+  --host="$HOST"                           \
   --disable-shared                         \
   --enable-static                          \
   LDFLAGS="-static"                        \
@@ -256,7 +257,7 @@ pushd_build "${BUILD}/mpc"
 run_logged "${LOG_DIR}/mpc-configure.log" \
   "${SOURCE}/mpc-${MPC_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
-  --target="${TARGET}"                           \
+  --host="$HOST"                           \
   --disable-shared                       \
   --enable-static                        \
   LDFLAGS="-static"                      \
@@ -270,7 +271,7 @@ pushd_build "${BUILD}/isl"
 run_logged "${LOG_DIR}/isl-configure.log" \
   "${SOURCE}/isl-${ISL_VERSION}/configure" \
   --prefix="${PREFIX}"                   \
-  --target="${TARGET}"                           \
+  --host="$HOST"                           \
   --disable-shared                       \
   --enable-static                        \
   LDFLAGS="-static"                      \
@@ -488,7 +489,7 @@ pushd_build "${BUILD}/make"
 run_logged "${LOG_DIR}/make-configure.log" \
   "${SOURCE}/make-${MAKE_VERSION}/configure" \
   --prefix="${FINAL}"                      \
-  --target="${TARGET}"                 \
+  --host="$HOST"                 \
   --disable-nls                            \
   --disable-rpath                          \
   --enable-case-insensitive-file-system    \
