@@ -236,6 +236,7 @@ run_logged "${LOG_DIR}/gmp-configure.log" \
   --enable-fat                           \
   CC="${TARGET}-gcc"                     \
   LDFLAGS="-static"                      \
+  --abi=64 \
   CFLAGS="-O2 -std=gnu17"
 run_logged "${LOG_DIR}/gmp.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/gmp-install.log" make install
