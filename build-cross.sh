@@ -142,64 +142,6 @@ run_logged "${LOG_DIR}/x-headers-install.log" make install
 ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/mingw"
 popd
 
-pushd_build "${BUILD}/x-gcc"
-run_logged "${LOG_DIR}/x-gcc-configure.log" \
-  "${SOURCE}/gcc-${GCC_VERSION}/configure" \
-  --prefix="${BOOTSTRAP}"                \
-  --with-sysroot="${BOOTSTRAP}"          \
-  --target="${TARGET}"                           \
-  --enable-static                        \
-  --disable-shared                       \
-  --disable-lto                          \
-  --disable-nls                          \
-  --disable-multilib                     \
-  --disable-werror                       \
-  --disable-libgomp                      \
-  --enable-tls                           \
-  --enable-languages=c,c++               \
-  --enable-threads=posix                 \
-  --enable-checking=release              \
-  --enable-large-address-aware           \
-  --enable-libstdcxx-threads             \
-  --disable-libstdcxx-pch                \
-  --disable-libstdcxx-verbose            \
-  --disable-bootstrap                    \
-  CFLAGS="${GCC_OPT_FLAGS}"              \
-  CXXFLAGS="${GCC_OPT_FLAGS}"            \
-  LDFLAGS="-static"                      \
-  ${EXTRA_GCC_ARGS}
-run_logged "${LOG_DIR}/x-gcc.log" make -j"${JOBS}" all-gcc
-run_logged "${LOG_DIR}/x-gcc-install-gcc.log" make install-gcc
-popd
-
-pushd_build "${BUILD}/x-mingw-w64-crt"
-run_logged "${LOG_DIR}/x-crt-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
-  --prefix="${BOOTSTRAP}"                                       \
-  --with-sysroot="${BOOTSTRAP}"                                 \
-  --host="${TARGET}"                    \
-  --disable-dependency-tracking                                 \
-  LDFLAGS="-static"                                             \
-  --enable-warnings=0                                           \
-  ${EXTRA_CRT_ARGS}
-run_logged "${LOG_DIR}/x-crt.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-crt-install.log" make install
-popd
-
-pushd_build "${BUILD}/x-mingw-w64-winpthreads"
-run_logged "${LOG_DIR}/x-winpthreads-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
-  --prefix="${BOOTSTRAP}"                    \
-  --with-sysroot="${BOOTSTRAP}"              \
-  --host="${TARGET}"                             \
-  --disable-dependency-tracking              \
-  --enable-static                            \
-  --disable-shared                           \
-  LDFLAGS="-static"
-run_logged "${LOG_DIR}/x-winpthreads.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-winpthreads-install.log" make install
-popd
-
 pushd_build "${BUILD}/zstd"
 run_logged "${LOG_DIR}/zstd-configure.log" \
   cmake "${SOURCE}/zstd-${ZSTD_VERSION}/build/cmake" \
@@ -277,6 +219,64 @@ run_logged "${LOG_DIR}/isl-configure.log" \
   --with-gmp-prefix="${PREFIX}"
 run_logged "${LOG_DIR}/isl.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/isl-install.log" make install
+popd
+
+pushd_build "${BUILD}/x-gcc"
+run_logged "${LOG_DIR}/x-gcc-configure.log" \
+  "${SOURCE}/gcc-${GCC_VERSION}/configure" \
+  --prefix="${BOOTSTRAP}"                \
+  --with-sysroot="${BOOTSTRAP}"          \
+  --target="${TARGET}"                           \
+  --enable-static                        \
+  --disable-shared                       \
+  --disable-lto                          \
+  --disable-nls                          \
+  --disable-multilib                     \
+  --disable-werror                       \
+  --disable-libgomp                      \
+  --enable-tls                           \
+  --enable-languages=c,c++               \
+  --enable-threads=posix                 \
+  --enable-checking=release              \
+  --enable-large-address-aware           \
+  --enable-libstdcxx-threads             \
+  --disable-libstdcxx-pch                \
+  --disable-libstdcxx-verbose            \
+  --disable-bootstrap                    \
+  CFLAGS="${GCC_OPT_FLAGS}"              \
+  CXXFLAGS="${GCC_OPT_FLAGS}"            \
+  LDFLAGS="-static"                      \
+  ${EXTRA_GCC_ARGS}
+run_logged "${LOG_DIR}/x-gcc.log" make -j"${JOBS}" all-gcc
+run_logged "${LOG_DIR}/x-gcc-install-gcc.log" make install-gcc
+popd
+
+pushd_build "${BUILD}/x-mingw-w64-crt"
+run_logged "${LOG_DIR}/x-crt-configure.log" \
+  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-crt/configure" \
+  --prefix="${BOOTSTRAP}"                                       \
+  --with-sysroot="${BOOTSTRAP}"                                 \
+  --host="${TARGET}"                    \
+  --disable-dependency-tracking                                 \
+  LDFLAGS="-static"                                             \
+  --enable-warnings=0                                           \
+  ${EXTRA_CRT_ARGS}
+run_logged "${LOG_DIR}/x-crt.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/x-crt-install.log" make install
+popd
+
+pushd_build "${BUILD}/x-mingw-w64-winpthreads"
+run_logged "${LOG_DIR}/x-winpthreads-configure.log" \
+  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
+  --prefix="${BOOTSTRAP}"                    \
+  --with-sysroot="${BOOTSTRAP}"              \
+  --host="${TARGET}"                             \
+  --disable-dependency-tracking              \
+  --enable-static                            \
+  --disable-shared                           \
+  LDFLAGS="-static"
+run_logged "${LOG_DIR}/x-winpthreads.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/x-winpthreads-install.log" make install
 popd
 
 pushd "${BUILD}/x-gcc"
