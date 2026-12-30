@@ -200,11 +200,6 @@ run_logged "${LOG_DIR}/x-winpthreads.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/x-winpthreads-install.log" make install
 popd
 
-pushd "${BUILD}/x-gcc"
-run_logged "${LOG_DIR}/x-gcc-all.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-gcc-all-install.log" make install
-popd
-
 pushd_build "${BUILD}/zstd"
 run_logged "${LOG_DIR}/zstd-configure.log" \
   cmake "${SOURCE}/zstd-${ZSTD_VERSION}/build/cmake" \
@@ -236,7 +231,6 @@ run_logged "${LOG_DIR}/gmp-configure.log" \
   --enable-fat                           \
   CC="${TARGET}-gcc"                     \
   LDFLAGS="-static"                      \
-  --abi=64 \
   CFLAGS="-O2 -std=gnu17"
 run_logged "${LOG_DIR}/gmp.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/gmp-install.log" make install
@@ -283,6 +277,11 @@ run_logged "${LOG_DIR}/isl-configure.log" \
   --with-gmp-prefix="${PREFIX}"
 run_logged "${LOG_DIR}/isl.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/isl-install.log" make install
+popd
+
+pushd "${BUILD}/x-gcc"
+run_logged "${LOG_DIR}/x-gcc-all.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/x-gcc-all-install.log" make install
 popd
 
 echo "${CORE_BUILD_ID}" > "${CROSS_STAMP}"
