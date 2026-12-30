@@ -337,7 +337,7 @@ run_logged "${LOG_DIR}/headers-configure.log" \
   ${EXTRA_CRT_ARGS}
 run_logged "${LOG_DIR}/headers.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/headers-install.log" make install
-ln -sTf "${FINAL}/${TARGET}" "${FINAL}/usr"
+ln -sTf "${FINAL}/${TARGET}" "${FINAL}/mingw"
 popd
 
 pushd_build "${BUILD}/mingw-w64-crt"
