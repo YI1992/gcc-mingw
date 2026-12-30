@@ -142,7 +142,7 @@ run_logged "${LOG_DIR}/gmp-configure.log" \
   --disable-shared                       \
   --enable-static                        \
   --enable-fat                           \
-  CC="gcc"                     \
+  CC="${TARGET}-gcc"                     \
   LDFLAGS="-static"                      \
   CFLAGS="-O2 -std=gnu17"
 run_logged "${LOG_DIR}/gmp.log" make -j"${JOBS}"
@@ -354,6 +354,22 @@ run_logged "${LOG_DIR}/crt.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/crt-install.log" make install
 popd
 
+pushd_build "${BUILD}/mingw-w64-winpthreads"
+run_logged "${LOG_DIR}/winpthreads-configure.log" \
+  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
+  --prefix="${FINAL}/${TARGET}"            \
+  --with-sysroot="${FINAL}/${TARGET}"      \
+  --host="${TARGET}"                 \
+  --disable-dependency-tracking            \
+  --disable-shared                         \
+  --enable-static                          \
+  LDFLAGS="-static"
+run_logged "${LOG_DIR}/winpthreads.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/winpthreads-install.log" make install
+popd
+
+echo "${CORE_BUILD_ID}" > "${FINAL_CORE_STAMP}"
+echo ">>> final core build complete"
 pushd_build "${BUILD}/gcc"
 run_logged "${LOG_DIR}/gcc-configure.log" \
   "${SOURCE}/gcc-${GCC_VERSION}/configure" \
@@ -391,23 +407,6 @@ run_logged "${LOG_DIR}/gcc-configure.log" \
 run_logged "${LOG_DIR}/gcc.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/gcc-install.log" make install
 popd
-
-pushd_build "${BUILD}/mingw-w64-winpthreads"
-run_logged "${LOG_DIR}/winpthreads-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-libraries/winpthreads/configure" \
-  --prefix="${FINAL}/${TARGET}"            \
-  --with-sysroot="${FINAL}/${TARGET}"      \
-  --host="${TARGET}"                 \
-  --disable-dependency-tracking            \
-  --disable-shared                         \
-  --enable-static                          \
-  LDFLAGS="-static"
-run_logged "${LOG_DIR}/winpthreads.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/winpthreads-install.log" make install
-popd
-
-echo "${CORE_BUILD_ID}" > "${FINAL_CORE_STAMP}"
-echo ">>> final core build complete"
 
 fi
 
