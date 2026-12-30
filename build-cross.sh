@@ -113,35 +113,6 @@ fi
 
 if [ "${CROSS_READY}" -eq 0 ]; then
 
-pushd_build "${BUILD}/x-binutils"
-run_logged "${LOG_DIR}/x-binutils-configure.log" \
-  "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
-  --prefix="${BOOTSTRAP}"                        \
-  --with-sysroot="${BOOTSTRAP}"                  \
-  --target="${TARGET}"                           \
-  --disable-plugins                              \
-  --disable-nls                                  \
-  --disable-shared                               \
-  --enable-static                                \
-  --disable-multilib                             \
-  --disable-werror                               \
-  LDFLAGS="-static"
-run_logged "${LOG_DIR}/x-binutils.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-binutils-install.log" make install
-popd
-
-pushd_build "${BUILD}/x-mingw-w64-headers"
-run_logged "${LOG_DIR}/x-headers-configure.log" \
-  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
-  --prefix="${BOOTSTRAP}"                                           \
-  --host="${TARGET}"                             \
-  --with-default-win32-winnt=0x0A00                                 \
-  ${EXTRA_CRT_ARGS}
-run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
-run_logged "${LOG_DIR}/x-headers-install.log" make install
-ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/mingw"
-popd
-
 pushd_build "${BUILD}/zstd"
 run_logged "${LOG_DIR}/zstd-configure.log" \
   cmake "${SOURCE}/zstd-${ZSTD_VERSION}/build/cmake" \
@@ -150,8 +121,8 @@ run_logged "${LOG_DIR}/zstd-configure.log" \
   -DCMAKE_INSTALL_PREFIX="${PREFIX}"             \
   -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER      \
   -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY       \
-  -DCMAKE_C_COMPILER="${TARGET}-gcc"             \
-  -DCMAKE_CXX_COMPILER="${TARGET}-g++"           \
+  -DCMAKE_C_COMPILER="gcc"             \
+  -DCMAKE_CXX_COMPILER="g++"           \
   -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
   -DZSTD_BUILD_STATIC=ON                         \
   -DZSTD_BUILD_SHARED=OFF                        \
@@ -219,6 +190,35 @@ run_logged "${LOG_DIR}/isl-configure.log" \
   --with-gmp-prefix="${PREFIX}"
 run_logged "${LOG_DIR}/isl.log" make -j"${JOBS}"
 run_logged "${LOG_DIR}/isl-install.log" make install
+popd
+
+pushd_build "${BUILD}/x-binutils"
+run_logged "${LOG_DIR}/x-binutils-configure.log" \
+  "${SOURCE}/binutils-${BINUTILS_VERSION}/configure" \
+  --prefix="${BOOTSTRAP}"                        \
+  --with-sysroot="${BOOTSTRAP}"                  \
+  --target="${TARGET}"                           \
+  --disable-plugins                              \
+  --disable-nls                                  \
+  --disable-shared                               \
+  --enable-static                                \
+  --disable-multilib                             \
+  --disable-werror                               \
+  LDFLAGS="-static"
+run_logged "${LOG_DIR}/x-binutils.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/x-binutils-install.log" make install
+popd
+
+pushd_build "${BUILD}/x-mingw-w64-headers"
+run_logged "${LOG_DIR}/x-headers-configure.log" \
+  "${SOURCE}/mingw-w64-v${MINGW_VERSION}/mingw-w64-headers/configure" \
+  --prefix="${BOOTSTRAP}"                                           \
+  --host="${TARGET}"                             \
+  --with-default-win32-winnt=0x0A00                                 \
+  ${EXTRA_CRT_ARGS}
+run_logged "${LOG_DIR}/x-headers.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/x-headers-install.log" make install
+ln -sTf "${BOOTSTRAP}" "${BOOTSTRAP}/mingw"
 popd
 
 pushd_build "${BUILD}/x-gcc"
