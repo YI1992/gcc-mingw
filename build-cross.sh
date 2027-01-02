@@ -421,12 +421,110 @@ echo ">>> final core build complete"
 fi
 
 # ---------------------------------------------------------------------------
+# 阶段 C 工具部分：按组缓存
+# CMake 单独一组，Ninja+Make 一组
+# ---------------------------------------------------------------------------
+
+# ---- CMake ----
+CMAKE_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
+CMAKE=${CMAKE_VERSION}
+CRT=${CRT}
+UARCH=${UARCH}
+EOF
+)"
+CMAKE_STAMP="${FINAL}/.cmake-complete"
+CMAKE_READY=0
+if [ -f "${CMAKE_STAMP}" ] \
+   && [ "$(cat "${CMAKE_STAMP}")" = "${CMAKE_BUILD_ID}" ] \
+   && [ -x "${FINAL}/bin/cmake" ]; then
+  echo ">>> cmake already built (id match), skipping"
+  CMAKE_READY=1
+fi
+
+if [ "${CMAKE_READY}" -eq 0 ]; then
+pushd_build "${BUILD}/cmake"
+run_logged "${LOG_DIR}/cmake-configure.log" \
+  cmake "${SOURCE}/cmake-${CMAKE_VERSION}"       \
+  -G Ninja                                       \
+  -DCMAKE_BUILD_TYPE=Release                     \
+  -DCMAKE_INSTALL_PREFIX="${FINAL}"              \
+  -DCMAKE_DATA_DIR=share/cmake-4.5                 \
+  -DCMAKE_DOC_DIR=share/cmake-4.5/doc              \
+  -DCMAKE_MAN_DIR=share/cmake-4.5/man              \
+  -DCMAKE_INFO_DIR=share/cmake-4.5/info            \
+  -DCMAKE_C_COMPILER="gcc"             \
+  -DCMAKE_CXX_COMPILER="g++"           \
+  -DCMAKE_RC_COMPILER="windres"        \
+  -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
+  -DCMAKE_BOOTSTRAP=ON                           \
+  -DBUILD_TESTING=OFF
+run_logged "${LOG_DIR}/cmake-build.log" ninja -j"${JOBS}"
+run_logged "${LOG_DIR}/cmake-install.log" ninja install
+popd
+echo "${CMAKE_BUILD_ID}" > "${CMAKE_STAMP}"
+echo ">>> cmake build complete"
+fi
+
+# ---- Ninja + Make ----
+MISC_BUILD_ID="$(cat <<EOF | sha256sum | cut -d' ' -f1
+NINJA=${NINJA_VERSION}
+MAKE=${MAKE_VERSION}
+CRT=${CRT}
+UARCH=${UARCH}
+EOF
+)"
+MISC_STAMP="${FINAL}/.misc-complete"
+MISC_READY=0
+if [ -f "${MISC_STAMP}" ] \
+   && [ "$(cat "${MISC_STAMP}")" = "${MISC_BUILD_ID}" ] \
+   && [ -x "${FINAL}/bin/ninja" ] \
+   && [ -x "${FINAL}/bin/make" ] ; then
+  echo ">>> ninja/make already built (id match), skipping"
+  MISC_READY=1
+fi
+
+if [ "${MISC_READY}" -eq 0 ]; then
+pushd_build "${BUILD}/ninja"
+run_logged "${LOG_DIR}/ninja-configure.log" \
+  cmake "${SOURCE}/ninja-${NINJA_VERSION}"       \
+  -G Ninja                                       \
+  -DCMAKE_BUILD_TYPE=Release                     \
+  -DCMAKE_INSTALL_PREFIX="${FINAL}"              \
+  -DCMAKE_C_COMPILER="gcc"             \
+  -DCMAKE_CXX_COMPILER="g++"           \
+  -DCMAKE_EXE_LINKER_FLAGS="-s"                  \
+  -DBUILD_TESTING=OFF
+run_logged "${LOG_DIR}/ninja-build.log" ninja -j"${JOBS}"
+run_logged "${LOG_DIR}/ninja-install.log" ninja install
+popd
+
+pushd_build "${BUILD}/make"
+run_logged "${LOG_DIR}/make-configure.log" \
+  "${SOURCE}/make-${MAKE_VERSION}/configure" \
+  --prefix="${FINAL}"                      \
+  --host="${HOST}"                       \
+  --disable-nls                            \
+  --disable-rpath                          \
+  --enable-case-insensitive-file-system    \
+  LDFLAGS="-static"                        \
+  CFLAGS="-O2 -std=gnu17"
+run_logged "${LOG_DIR}/make.log" make -j"${JOBS}"
+run_logged "${LOG_DIR}/make-install.log" make install
+popd
+
+echo "${MISC_BUILD_ID}" > "${MISC_STAMP}"
+echo ">>> ninja/make build complete"
+fi
+# ---------------------------------------------------------------------------
 # 清理与打包
 # ---------------------------------------------------------------------------
 # 工具链是 Linux 上运行的交叉工具链，产物是 Linux ELF 可执行文件
 # 删除不必要的文件
 rm -f "${FINAL}/bin/${TARGET}-ld.bfd" "${FINAL}/${TARGET}/bin/ld.bfd"
-rm -rf "${FINAL}/share/bash-completion" \
+rm -rf "${FINAL}/share/cmake-4.5/doc"     \
+       "${FINAL}/share/cmake-4.5/man"     \
+       "${FINAL}/share/cmake-4.5/Help"    \
+       "${FINAL}/share/bash-completion" \
        "${FINAL}/share/emacs"           \
        "${FINAL}/share/vim"             \
        "${FINAL}/share/aclocal"         \
